@@ -685,7 +685,7 @@
    "id": "historieta",
    "kind": "own",
    "variation_of": null,
-   "name": "Latin American pocket book in hot colour",
+   "name": "Latin American pocket book in hot color",
    "name_local": "historieta; sensacionales, libritos",
    "era": "1978-2010s",
    "origin": ["MX"],
@@ -2862,7 +2862,7 @@
    "kind": "variation",
    "variation_of": "american",
    "drawn_like": "american-silver",
-   "name": "American crime and horror comic (colour floods)",
+   "name": "American crime and horror comic (color floods)",
    "name_local": "crime comics, pre-Code comics",
    "era": "1950-1955",
    "origin": ["US"],
@@ -2930,7 +2930,7 @@
    "kind": "variation",
    "variation_of": "american",
    "drawn_like": "american-silver",
-   "name": "Colour cover, black-and-white pages (Canada, Australia)",
+   "name": "Color cover, black-and-white pages (Canada, Australia)",
    "name_local": "Canadian Whites; Australian comic papers",
    "era": "1941-1960",
    "origin": ["CA", "AU"],
@@ -3082,7 +3082,7 @@
    "kind": "variation",
    "variation_of": "american",
    "drawn_like": "american-silver",
-   "name": "Beirut reprint, worn colour",
+   "name": "Beirut reprint, worn color",
    "name_local": "قصص مصورة (qisas musawwara), المطبوعات المصورة",
    "era": "1964-1980s",
    "origin": ["LB"],
@@ -5544,7 +5544,7 @@
    "id": "webtoon-cn",
    "kind": "variation",
    "variation_of": "webtoon",
-   "name": "Chinese full-colour strip",
+   "name": "Chinese full-color strip",
    "name_local": "国漫 (guoman), 条漫 (tiaoman)",
    "era": "2006 to today",
    "origin": ["CN"],
@@ -5578,7 +5578,7 @@
      "stroke": "#16141C"
     }
    },
-   "short": "Chinese full-colour strip"
+   "short": "Chinese full-color strip"
   },
   {
    "id": "lianhuanhua-tw",
@@ -6004,7 +6004,7 @@
    "id": "dongho-my",
    "kind": "variation",
    "variation_of": "dongho",
-   "name": "Burmese mural colours",
+   "name": "Burmese mural colors",
    "name_local": "ရုပ်ပြ (yoke pya), ကာတွန်း",
    "era": "1950s-1990s",
    "origin": ["MM"],
@@ -6060,7 +6060,7 @@
      "use": "unchecked: ask a Burmese reader first"
     }
    },
-   "short": "Burmese mural colours"
+   "short": "Burmese mural colors"
   },
   {
    "id": "majalah-tz",

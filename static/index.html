@@ -211,6 +211,17 @@ button.more { display: block; margin: 16px auto 0; }
 .cancelbtn { flex: none; margin-left: 12px; }
 a.lnk { color: var(--info); text-decoration: none; font-weight: 700; }
 a.lnk:hover { text-decoration: underline; }
+/* an explanation that opens when somebody wants it */
+.more-hint > summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 32px; font-weight: 700; text-decoration: underline dotted; text-underline-offset: 4px; }
+.more-hint > p { margin: 4px 0 8px; max-width: 68ch; }
+.rvtable { border-collapse: collapse; font-variant-numeric: tabular-nums; } .rvtable th { text-align: left; font-weight: 700; } .rvtable :is(td, th) { padding: 5px 12px 5px 0; border-bottom: 1px solid var(--line); }
+/* a finger needs 44 px, whatever the size of the letters */
+@media (pointer: coarse) {
+  main :is(button.primary, button.ghost, button.sm, .chips button, select, input[type=search], input[type=text]), dialog button { min-height: 44px; }
+  .more-hint > summary { min-height: 44px; } main a.lnk { display: inline-block; padding-block: 12px; } main .hint a.lnk { margin-block: -12px; }   /* (in a sentence the lines stay together) */
+  main input[type=checkbox] { flex: none; width: 24px; height: 24px; }
+  main input.rn { min-height: 44px; }
+}
 #dupwarn { flex-basis: 100%; } #dupwarn:empty { display: none; }
 #dupwarn .aibox { margin: 0; border-color: var(--warn); background: var(--warn-tint); }
 .libtable td:first-child { overflow-wrap: anywhere; }
@@ -249,14 +260,17 @@ a.lnk:hover { text-decoration: underline; }
 @media (max-width: 600px) {
   header { gap: 6px 14px; padding: 8px 12px; }
   #gpu { order: 1; }  /* on the brand's row; the tabs wrap below */
-  nav { order: 2; flex-basis: 100%; }
-  nav button { padding: 4px 9px; }
+  /* one row to swipe through, as high as a finger needs; the one you're on is scrolled into sight (go) */
+  nav { order: 2; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
+  nav button { flex: none; min-height: 44px; padding: 7px 12px 9px; }
+  #gpu { flex: 1; min-width: 0; flex-direction: column; align-items: flex-end; gap: 1px; font-size: 12px; }
   .card img { width: 88px; border-radius: var(--r-s); }
   /* phones: the kind and play count go under the song's name, so the name gets the room */
   .libtable .c-kind, .libtable .c-sung { display: none; }
   .libmeta { display: block; }
   .libtable td:last-child { width: 42%; }
   /* scrolled down: only the search box (and the count) stay up top */
+  .finder .frow select { flex: 1 1 40%; min-width: 0; }   /* the two side by side */
   .finder.compact select, .finder.compact .chips, .finder.compact .azbar { display: none; }
 }
 .improw { cursor: default; align-items: flex-start; }
@@ -319,10 +333,11 @@ a.lnk:hover { text-decoration: underline; }
     <div class="sign" style="--c:#FFC42E"><div class="name"><h2>Make a song</h2><p>Find the video and the words, and it gets drawn up</p></div><div class="pics" aria-hidden="true"></div></div>
     <div id="searchpane">
     <form class="search" id="sform">
-      <input type="text" id="q" placeholder="Artist - Title, or a YouTube link   (e.g. Linkin Park - Numb)" autocomplete="off">
+      <input type="text" id="q" placeholder="Artist - Title" aria-describedby="qhint" autocomplete="off">
       <button class="primary" id="sbtn">Search</button>
     </form>
-    <p class="hint">Finds the official music video and timed lyrics. Pick one of each, then Make. A pasted YouTube link uses that video and names the song from its title. Latin-alphabet languages, Japanese, Korean and Mandarin Chinese (romanized, with the original line shown above). <a class="lnk" href="#make/import" id="implink">Import a list…</a> (a YouTube playlist, or many songs at once)</p>
+    <p class="hint" id="qhint">For example <b>Linkin Park - Numb</b>, or paste a YouTube link. <a class="lnk" href="#make/import" id="implink">Import a list…</a></p>
+    <details class="hint more-hint"><summary>Which songs work</summary><p>Songs in any language written in Latin letters, and Japanese, Korean and Mandarin Chinese. Those three get their sound in Latin letters, with the original line above.</p><p>A pasted YouTube link uses that video and names the song from its title. <b>Import a list</b> takes a YouTube playlist, or many songs at once.</p></details>
     <div id="results"></div>
     <div class="how sheet" id="how"><div class="strip">
       <figure><svg viewBox="0 0 320 170" aria-hidden="true"><g fill="none" stroke="#5E9BD0" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"><path d="M62 38h150v86H62zM60 41l153-2M64 126l150-3"/><path d="M62 38l150 86M212 38L62 124" stroke-width="1" opacity=".6"/><path d="M122 66v32l28-16zM120 64l1 36"/><circle cx="214" cy="92" r="37"/><circle cx="215" cy="91" r="39.500" stroke-width="1.2"/><path d="M174 92h82M214 50v84" stroke-width="1" opacity=".6"/><path d="M240 119l36 34M236 123l36 34M276 153l-4 4"/><path d="M196 78c5-8 14-12 23-11" stroke-width="1.6"/><path d="M30 20h40M26 24h30M250 22l40 3M34 150h22" stroke-width="1" opacity=".7"/></g></svg>
@@ -342,7 +357,7 @@ a.lnk:hover { text-decoration: underline; }
     <div id="jobsindex">
       <div class="finder" id="jobfinder">
         <div class="frow">
-          <input type="search" id="jq" placeholder="Find a song: artist, title…   ( / )" autocomplete="off" aria-label="Find a song">
+          <input type="search" id="jq" placeholder="Find a song: artist, title…" autocomplete="off" aria-label="Find a song">
           <select id="jsort" aria-label="Sort songs"><option value="new">Newest first</option><option value="az">A–Z by artist</option><option value="fix">Most ⚠ to fix</option><option value="pub">Recently published</option></select>
           <select id="jlang" aria-label="Language" style="display:none"></select>
         </div>
@@ -358,14 +373,14 @@ a.lnk:hover { text-decoration: underline; }
     <div class="sign" style="--c:#62BAFF"><div class="name"><h2>Library</h2><p>What KaraPOW! can play</p></div><div class="pics" aria-hidden="true"></div></div>
     <div class="finder" id="libfinder">
       <div class="frow">
-        <input type="search" id="lq" placeholder="Find in the library: artist, title…   ( / )" autocomplete="off" aria-label="Find in the library">
+        <input type="search" id="lq" placeholder="Find in the library: artist, title…" autocomplete="off" aria-label="Find in the library">
         <select id="lsort" aria-label="Sort the library"><option value="plays">Most sung</option><option value="az">A–Z</option><option value="added">Recently added</option><option value="sung">Recently sung</option></select>
       </div>
       <div class="chips" id="lchips"></div>
       <div class="fcount" id="lcount"></div>
       <div class="azbar" id="laz"></div>
     </div>
-    <div class="row libbar"><p class="hint">Everything in the library. "Make MV version" starts a search for songs that only have an old YouTube karaoke video or an anime TV version; songs already made in the studio link to their page instead. <b>Remove…</b> deletes a song's files from the library.</p>
+    <div class="row libbar"><details class="hint more-hint"><summary>How the library works</summary><p>Everything KaraPOW! can play. <b>Make MV version</b> searches a music video for songs that only have an old YouTube karaoke video or an anime TV version. A song made in the Studio links to its page.</p><p><b>Remove…</b> deletes a song's files from the library.</p></details>
       <button class="ghost sm" id="lrefresh" title="Rebuild the players' catalog from the library folder (picks up files added or removed by hand on the server) and show what changed">↻ Refresh library</button></div>
     <div id="lrep"></div>
     <div id="lib"></div>
@@ -376,7 +391,7 @@ a.lnk:hover { text-decoration: underline; }
     <div class="sign" style="--c:#FF6B9A"><div class="name"><h2>Requests</h2><p>What guests want to sing</p></div><div class="pics" aria-hidden="true"></div></div>
     <div id="appbar" class="appbar"></div>
     <div class="chips" id="rchips" style="margin:0 0 10px"></div>
-    <p class="hint">Songs guests asked for in KaraPOW! <b>Find and make</b> searches for it on the Make tab, and the request follows the song you make (being made, ready, published); <b>We have it</b> points it at a song already made; <b>Decline</b> tells the guest no, with a reason.</p>
+    <p class="hint">Songs guests asked for in KaraPOW!</p><details class="hint more-hint"><summary>How to answer</summary><p><b>Find and make</b> searches for the song on the Make page. The guest sees when it is being made, ready and published.</p><p><b>We have it</b> points to a song that is already made.</p><p><b>Decline</b> says no, with a reason.</p></details>
     <div class="reqs" id="reqs"></div>
     <div id="otherflags"></div>
   </section>
@@ -384,7 +399,7 @@ a.lnk:hover { text-decoration: underline; }
   <section id="v-review" class="view">
     <div class="sign" style="--c:#63D79A"><div class="name"><h2>Review</h2><p>Your ears and eyes have the last word</p></div><div class="pics" aria-hidden="true"></div></div>
     <div class="chips" id="rvchips" style="margin:0 0 10px"></div>
-    <p class="hint">Lines whose timing an agent (or ks) changed or wasn't sure about, and words it doubts. Agents can't listen, so they need your ears: play each version (the song with the line lighting up), then say which is right. Picking the one the song doesn't have now puts it in (as an edit: Undo works). Every answer also tells how often each agent gets it right.</p>
+    <p class="hint">Play both versions of a line and say which one is right. Agents can't listen, so they need your ears.</p><details class="hint more-hint"><summary>How this works</summary><p>These are lines whose timing an agent (or ks) changed or wasn't sure about, and words it doubts.</p><p>If you pick the version the song doesn't have now, it goes in as an edit. Undo works.</p><p>Every answer also counts how often each agent gets it right.</p></details>
     <div id="rvstats" class="hint"></div>
     <div id="rvfilms" class="ctl" style="margin:0 0 14px" hidden></div>
     <div class="revplayer" id="rvbox" style="display:none">
@@ -472,7 +487,7 @@ function toast(msg, ms = 4500) { const t = $("#toast"); t.textContent = msg; t.s
 
 // ---------- tabs ----------
 function show(v) {
-  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  document.querySelectorAll("nav button").forEach(b => { const on = b.dataset.v === v; b.classList.toggle("on", on); if (on) b.toggleAttribute("aria-current", true); else b.removeAttribute("aria-current"); if (on && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.clientWidth / 2 + b.offsetWidth / 2; });
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
   if (v === "jobs") loadJobs();
   if (v === "lib") loadLib();
@@ -911,7 +926,7 @@ const queueTags = j => j.status !== "queued" ? "" : (j.paused ? ` <span class="t
 function jobState(j) {
   if (j.status === "running") return j.cancel_requested ? "Stopping…" : (STEP_NAMES[j.step] || j.step) + (j.gpu ? ` · ${j.gpu}` : "");
   if (j.status === "queued") return queuedState(j);
-  return {failed: "Failed", cancelled: "Cancelled"}[j.status] || (j.published ? "Published" : j.library_removed ? "Removed from the library" : "Ready to preview");
+  return {failed: "Failed", cancelled: "Canceled"}[j.status] || (j.published ? "Published" : j.library_removed ? "Removed from the library" : "Ready to preview");
 }
 const canCancel = j => (j.status === "queued" || j.status === "running") && !j.cancel_requested;
 function jobLine(j) {
@@ -926,7 +941,7 @@ async function cancelJob(id) {
   if (!confirm("Stop making this song?")) return;
   try {
     const r = await api(`/api/jobs/${id}/cancel`, {method: "POST"});
-    toast(r.status === "stopping" ? "Stopping it… (a few seconds)" : r.status === "done" ? "Remake cancelled: the song is as it was" : "Cancelled");
+    toast(r.status === "stopping" ? "Stopping it… (a few seconds)" : r.status === "done" ? "Remake canceled: the song is as it was" : "Canceled");
   } catch (e) { toast(e.message); }
   loadJobs();
   if (currentJob === id) openJob(id);
@@ -978,7 +993,7 @@ const SONG_FILTERS = [
   ["changes", "Unpublished changes", j => !!j.published && !!j.unpublished_changes],
   ["making", "Queued / making", j => j.status === "queued" || j.status === "running"],
   ["failed", "Failed", j => j.status === "failed"],
-  ["cancelled", "Cancelled", j => j.status === "cancelled"],
+  ["cancelled", "Canceled", j => j.status === "cancelled"],
 ];
 const SONG_SORTS = {
   new: (a, b) => (b.created || 0) - (a.created || 0),
@@ -1214,7 +1229,7 @@ async function loadFilm(id, d) {
   if ($("#fmgpu") && d.film) $("#fmgpu").onchange = e => go("/gpu", {gpu: e.target.value}, "Card set");
   if (d.film && d.film.state !== "approved") again(8000);
 }
-// a song's own colour, light enough for ink letters on it
+// a song's own color, light enough for ink letters on it
 function signColor(p) {
   const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(p && p.hue || ""); if (!m) return "#E4D8C0";
   let c = m.slice(1).map(x => parseInt(x, 16)); const lum = () => (.2126 * c[0] + .7152 * c[1] + .0722 * c[2]) / 255;
@@ -1229,7 +1244,7 @@ async function openJob(id) {
   if (currentJob !== id) return;
   if (j.status !== "done") {
     $("#jobdetail").innerHTML = `${backLink()}<h2>${esc(j.artist)} – ${esc(j.title)}</h2>
-      <div class="ctl"><div class="status ${esc(j.status)}">${j.status === "failed" ? "Failed: " + esc(j.error) : j.status === "cancelled" ? "Cancelled: you stopped it. Try again makes it from the start." : esc(j.status === "queued" ? queuedState(j) : j.cancel_requested ? "Stopping…" : STEP_NAMES[j.step] || j.step)}</div>
+      <div class="ctl"><div class="status ${esc(j.status)}">${j.status === "failed" ? "Failed: " + esc(j.error) : j.status === "cancelled" ? "Canceled: you stopped it. Try again makes it from the start." : esc(j.status === "queued" ? queuedState(j) : j.cancel_requested ? "Stopping…" : STEP_NAMES[j.step] || j.step)}</div>
       ${j.status === "cancelled" ? "" : stepBar(j)}<div class="m hint" style="margin-top:8px">${j.log.map(esc).join("<br>")}</div>
       ${j.status === "failed" || j.status === "cancelled" ? `<div class="row" style="margin-top:10px"><button class="ghost" id="retry">Try again</button><a class="tag" href="/api/jobs/${esc(id)}/log" target="_blank" rel="noopener" title="Everything the studio printed while making this song">log ↗</a><button class="ghost" id="chpicks2" title="Go back to the search for this song, pick a different video or lyrics, and make it again in place of this one">← Change video or lyrics</button><button class="ghost danger" id="del">Delete</button></div>`
         : `<div class="row" style="margin-top:10px">${j.status === "queued" ? `<button class="ghost" id="chpicks2" title="Go back to the search for this song, pick again, and make it in place of this one">← Change video or lyrics</button>` : `<a class="tag" href="/api/jobs/${esc(id)}/log" target="_blank" rel="noopener" title="Everything the studio printed while making this song">log ↗</a>`}${canCancel(j) ? `<button class="ghost danger" id="cancelmk" style="margin-left:auto" title="Stop making this song (you can try again later)">✕ Cancel making it</button>` : ""}</div>`}</div>`;
@@ -1258,7 +1273,7 @@ async function openJob(id) {
       <b>Made with an older version: remaking it now would add</b>
       <span class="row">${gpuMenu("gpupick2")}<button class="primary" id="remake">↻ Remake with the latest version</button></span></div>
       <ul style="margin:6px 0 0 18px;padding:0">${j.updates.map(u => `<li>${esc(u)}</li>`).join("")}</ul>
-      <div class="hint" style="margin-top:6px">Takes 1–2 minutes. ${j.edited ? "Your edits are kept: lines you moved by hand keep your timing, other lines get the new timing with your singers, colours and word fixes, and if the remake finds nothing to change, your version stays exactly as it is. <i>Undo remake</i> brings back this version if you prefer it" : "The new timing replaces this one"}${j.published ? "; publish it afterwards to update the library" : ""}.</div></div>` : ""}
+      <div class="hint" style="margin-top:6px">Takes 1–2 minutes. ${j.edited ? "Your edits are kept: lines you moved by hand keep your timing, other lines get the new timing with your singers, colors and word fixes, and if the remake finds nothing to change, your version stays exactly as it is. <i>Undo remake</i> brings back this version if you prefer it" : "The new timing replaces this one"}${j.published ? "; publish it afterwards to update the library" : ""}.</div></div>` : ""}
     ${j.status === "done" ? backingBox(j) : ""}
     ${j.can_undo_remake ? `<div class="aibox" style="margin-bottom:12px"><div class="row" style="justify-content:space-between">
       <span><b>Remade with the latest version</b>${j.remake_note ? `: ${esc(j.remake_note)}` : ""}.</span>
@@ -1480,7 +1495,7 @@ function showLastEdit(j) {
 // ---------- waveform ----------
 const SING = {1: "#ffc94d", 2: "#3cb4ff", 3: "#78e678"};
 const MEMBER_RGB = ["#3cb4ff", "#ff6b6b", "#78e678", "#b98cff", "#ff9a3c", "#ff7ac8", "#3cdcc8", "#c8f050"];
-// a "who": {singer: 1-3} or {members: [i…]}; a line's own who, a word's override (l.wwho[j]) and their colours
+// a "who": {singer: 1-3} or {members: [i…]}; a line's own who, a word's override (l.wwho[j]) and their colors
 const lineWho = l => l.members && l.members.length ? {members: l.members} : l.singer ? {singer: l.singer} : null;
 const whoColour = w => !w ? "#ffc94d" : w.members ? (w.members.length === 1 ? MEMBER_RGB[w.members[0]] : "#ffc94d") : (SING[w.singer] || "#ffc94d");
 const wordWho = (l, j) => (l.wwho && l.wwho[j]) || lineWho(l);
@@ -1654,7 +1669,7 @@ function drawWave() {
     const x0 = X(a), x1 = Math.max(X(b), x0 + 4), y0 = WH + 18 + lanes[i] * 26, y1 = y0 + 22;
     const cur = l.words[0][0] <= t0 && t0 <= l.words[l.words.length - 1][1];
     g.fillStyle = lineColour(l) + (cur ? "" : "88"); g.fillRect(x0, y0, x1 - x0, y1 - y0);
-    if (l.wwho) l.words.forEach((w, j) => {  // a line shared by two singers: each word in its singer's colour
+    if (l.wwho) l.words.forEach((w, j) => {  // a line shared by two singers: each word in its singer's color
       const wa = X(w[0] + curOff()), wb = j + 1 < l.words.length ? X(l.words[j + 1][0] + curOff()) : x1;
       g.fillStyle = whoColour(wordWho(l, j)) + (cur ? "" : "88"); g.fillRect(Math.max(x0, wa), y0, Math.max(1, Math.min(x1, wb) - Math.max(x0, wa)), y1 - y0);
     });
@@ -1904,7 +1919,7 @@ function renderEditor() {
     <div class="row" style="justify-content:space-between">
       <div><h3>Lettering <span class="job">the lyrics editor</span></h3><div class="hint">Click a line to select it, play, and press <kbd>S</kbd> the moment it's sung: it moves there and the next line is selected, so keep tapping. <kbd>D</kbd> ends it there. <kbd>←</kbd>/<kbd>→</kbd> nudge the selected line 0.1 s (<kbd>Shift</kbd> 1 s), <kbd>L</kbd> loops it, <kbd>[</kbd>/<kbd>]</kbd> slow down or speed up; <kbd>Esc</kbd> deselects. Save to update the preview.</div></div>
       <div class="row">${ed.dirty ? '<span class="dirty">unsaved changes</span>' : ""}
-        <button class="ghost" id="pastebtn" title="Paste the lyrics from a lyrics site (e.g. Genius): fixes words/readings and, from section headers like [Chorus: Name], colours lines by singer; you review every change">${ed.lines.some(l => l.orig) ? "Paste romaji" : "Paste lyrics"}</button>
+        <button class="ghost" id="pastebtn" title="Paste the lyrics from a lyrics site (e.g. Genius): fixes words/readings and, from section headers like [Chorus: Name], colors lines by singer; you review every change">${ed.lines.some(l => l.orig) ? "Paste romaji" : "Paste lyrics"}</button>
         ${STATUS.romaji_ai && (ed.lines.some(l => l.orig && /[\u3040-\u30ff]/.test(l.orig)) || !ed.lines.some(l => l.orig)) ? `<button class="ghost" id="aicheck" title="Compares the lyrics with what's actually sung and suggests fixes; you review every change">${ed.lines.some(l => l.orig) ? "Check romaji with AI" : "Check lyrics with AI"}</button>` : ""}
         <button class="ghost" id="trimbtn" title="Cut ads, an intro skit or a title card off the start of the video (or extra video off the end)">Trim video</button>
         ${ed.hist && ed.hist.length ? `<button class="ghost" id="edundo" title="Undo the last saved edit (${esc(ed.hist[0].what || "")}, by ${esc(ed.hist[0].by)} ${esc(ago(ed.hist[0].at))}); ${ed.hist.length} step${ed.hist.length === 1 ? "" : "s"} can be undone">↶ Undo${ed.hist[0].kind === "agent" ? " " + esc(ed.hist[0].by) + "'s edit" : ""}</button>` : ""}
@@ -1915,19 +1930,19 @@ function renderEditor() {
       <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px"><label>Start at <input id="trimstart" size="9" value="${fmtT(t ? t.start || 0 : 0)}"></label><button class="ghost" id="trimnow" title="The video's current position">Use the current time</button>
         <label>End at <input id="trimend" size="9" placeholder="the end" value="${t && t.end ? fmtT(t.end) : ""}"></label></div>
       <div class="row" style="margin-top:8px"><button class="primary" id="trimgo">Trim</button>${t ? '<button class="ghost" id="trimundo">Whole video again</button>' : ""}<button class="ghost" id="trimcancel">Cancel</button></div></div>`; })() : ""}
-    ${ed.paste ? `<div class="aibox"><b>Paste lyrics</b><div class="hint">Copy the whole lyrics from a lyrics site and paste them here (for Japanese/Korean/Chinese songs, the "Romanized" version, e.g. Genius Romanizations). Line breaks don't matter: they're lined up with this song by sound. Section headers like <i>[Chorus: Bang Chan, Han]</i> colour the lines by singer. You review every change.</div>
+    ${ed.paste ? `<div class="aibox"><b>Paste lyrics</b><div class="hint">Copy the whole lyrics from a lyrics site and paste them here (for Japanese/Korean/Chinese songs, the "Romanized" version, e.g. Genius Romanizations). Line breaks don't matter: they're lined up with this song by sound. Section headers like <i>[Chorus: Bang Chan, Han]</i> color the lines by singer. You review every change.</div>
       <textarea id="pastetext" rows="8" style="width:100%;margin-top:8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit"></textarea>
       <div class="row" style="margin-top:8px"><button class="primary" id="pastego">Compare</button><button class="ghost" id="pastecancel">Cancel</button></div></div>` : ""}
     ${ed.ai ? `<div class="aibox"><div class="row" style="justify-content:space-between"><b>${ed.ai.model === "pasted romaji" ? "Changes from the pasted lyrics" : ed.lines.some(l => l.orig) ? "AI romaji suggestions" : "AI lyrics suggestions"}</b><span class="hint">${ed.ai.model === "pasted romaji" ? "untick any you don't want" : esc(ed.ai.model) + " checked " + ed.ai.checked + (ed.lines.some(l => l.orig) ? " lines" : " lines that sounded different")}</span></div>
       ${ed.ai.cast && ed.ai.cast.length ? `<label class="chk aisug"><input type="checkbox" id="aimembers" checked>
-        <span><b>Use singer colours</b> from the section headers (${ed.ai.members.filter(Boolean).length} lines):
+        <span><b>Use singer colors</b> from the section headers (${ed.ai.members.filter(Boolean).length} lines):
         ${ed.ai.cast.map((n, k) => `<span class="tag" style="color:${MEMBER_RGB[k]}">${esc(n)}</span>`).join("")}</span></label>` : ""}
       ${ed.ai.suggestions.length ? ed.ai.suggestions.map((g, k) => `<label class="chk aisug"><input type="checkbox" class="aipick" value="${k}" checked>
         <span><span class="hint">${esc(g.japanese)}${g.how && g.how.includes("heard") ? " · confirmed by the singing" : ""}</span><br><s>${esc(g.old)}</s> → <b>${esc(g.new)}</b></span></label>`).join("") : `<div class="hint">No changes suggested: ${ed.lines.some(l => l.orig) ? "the romaji looks right" : "where the singing sounded different, the written lyrics still fit the vocals best"}.</div>`}
       <div class="row" style="margin-top:8px">${ed.ai.suggestions.length || (ed.ai.cast && ed.ai.cast.length) ? '<button class="primary" id="aiapply">Apply selected</button>' : ""}<button class="ghost" id="aidismiss">Close</button></div></div>` : ""}
     <div class="wavebox"><div class="wavebar"><span class="hint">Vocals: drag a line's block to move it, drag its edge to stretch it, click to jump, right-click to change its singer${ed.lines.some(l => l.syl) ? " · syllables (bottom lane): drag a piece or its edges" : ""} · Space plays/pauses</span>
       <span class="row"><span class="legend">${ed.cast.length ? ed.cast.map((n, k) => `<span><i style="background:${MEMBER_RGB[k]}"></i>${esc(n)}</span>`).join("") + '<span><i style="background:var(--gold)"></i>Together</span>' : '<span><i style="background:var(--gold)"></i>Singer 1</span><span><i style="background:#3cb4ff"></i>Singer 2</span><span><i style="background:#78e678"></i>Both</span>'}</span>
-      <button class="ghost" id="castbtn" style="padding:5px 10px;font-size:13px" title="Name the singers (up to 8) to colour lines by member">${ed.cast.length ? "Edit singers" : "Name singers"}</button>
+      <button class="ghost" id="castbtn" style="padding:5px 10px;font-size:13px" title="Name the singers (up to 8) to color lines by member">${ed.cast.length ? "Edit singers" : "Name singers"}</button>
       <span class="swapbox row" title="Every line of one singer becomes the other's, and the other way round">
         <select id="swapa">${singerChoices().map(([v, t], k) => `<option value="${v}" ${k === 0 ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
         ⇄ <select id="swapb">${singerChoices().map(([v, t], k) => `<option value="${v}" ${k === 1 ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
@@ -2138,7 +2153,7 @@ function renderEditor() {
     ed.ai = null; toast(`Applied ${picked.length} fix${picked.length === 1 ? "" : "es"}; Save to keep them`); changed();
   };
   if ($("#detect")) $("#detect").onclick = async () => {
-    if (ed.dirty && !confirm("Detect singers on the saved lyrics? Unsaved edits are kept, singer colours get replaced.")) return;
+    if (ed.dirty && !confirm("Detect singers on the saved lyrics? Unsaved edits are kept, singer colors get replaced.")) return;
     $("#detect").disabled = true; $("#detect").textContent = "Listening…";
     try {
       const r = await api(`/api/jobs/${ed.id}/detect-singers`, {method: "POST"});
@@ -2979,7 +2994,7 @@ function renderReviews() {
   const d = RV.data, chips = [["open", "To check"], ["done", "Answered"]];
   $("#rvchips").innerHTML = chips.map(([k, l]) => `<button class="${RV.state === k ? "on" : ""}" data-rvs="${k}">${l}${k === "open" ? `<b>${d.open || 0}</b>` : ""}</button>`).join("");
   const st = Object.entries(d.stats || {});
-  $("#rvstats").innerHTML = st.length ? "So far: " + st.map(([w, s]) => `<b>${esc(w)}</b> right ${s.right}, wrong ${s.wrong}, no difference ${s.same}, both wrong ${s.neither}`).join(" · ") : "";
+  $("#rvstats").innerHTML = st.length ? `<details class="more-hint"${$("#rvstats details[open]") ? " open" : ""}><summary>How often each one was right</summary><table class="rvtable"><thead><tr><th scope="col">Who</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Same</th><th scope="col">Both wrong</th></tr></thead><tbody>${st.map(([w, s]) => `<tr><th scope="row">${esc(w)}</th><td>${s.right}</td><td>${s.wrong}</td><td>${s.same}</td><td>${s.neither}</td></tr>`).join("")}</tbody></table></details>` : "";
   $("#rvlist").innerHTML = d.items.length ? d.items.map(rvCard).join("") : `<div class="empty">${RV.state === "open" ? "Nothing to check. When ks or an agent moves a line, or asks about one, it shows up here." : "Nothing answered yet."}</div>`;
   document.querySelectorAll("#rvchips [data-rvs]").forEach(b => b.onclick = () => { RV.state = b.dataset.rvs; RV.data = null; stopReview(); loadReviews(); });
   rvBind(document);
