@@ -421,7 +421,7 @@ a.lnk:hover { text-decoration: underline; }
     <div id="agents"></div>
   </section>
 </main>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <dialog class="ask" id="askrm" aria-labelledby="askrm-h"></dialog>
 
 <script src="/static/octopus/subtitles-octopus.js"></script>
@@ -1280,18 +1280,18 @@ async function openJob(id) {
       <button class="ghost" id="undoremake" title="Put back the lyrics this song had before the remake">Undo remake</button></div></div>` : ""}
     <div class="sheet"><div class="desk"><span>${esc(j.artist)}, ${esc(j.title)}</span><span>${mmss(r.duration || 0)}</span></div><div class="player"><video id="pv" data-id="${esc(id)}" controls playsinline preload="auto" src="/api/jobs/${esc(id)}/file/video.mp4?v=${Math.round(j.video_v || j.finished || 0)}"></video></div></div>
     <div class="controls">
-      <div class="ctl"><label><span>Guide vocals</span><span id="voxv">off</span></label><input type="range" id="voxr" min="0" max="100" value="0"></div>
+      <div class="ctl"><label><span>Guide vocals</span><span id="voxv">off</span></label><input type="range" id="voxr" aria-label="Guide vocals" min="0" max="100" value="0"></div>
       <div class="ctl"><label><span>Speed</span><span class="hint"><kbd>[</kbd> <kbd>]</kbd></span></label>
         <div class="row speeds">${SPEEDS.map(x => `<button class="ghost ${x === playSpeed ? "on" : ""}" data-speed="${x}">${x}×</button>`).join("")}</div>
         <div class="hint">Slow it down to hear where lines start; the guide vocals slow down too.</div></div>
       <div class="ctl"><label><span>Lyrics timing</span><span id="offv">${j.offset >= 0 ? "+" : ""}${(j.offset || 0).toFixed(2)} s</span></label>
-        <input type="range" id="offr" min="-2" max="2" step="0.05" value="${j.offset || 0}">
+        <input type="range" id="offr" aria-label="Lyrics timing, in seconds" min="-2" max="2" step="0.05" value="${j.offset || 0}">
         <div class="hint">Drag right if the words light up too early.</div></div>
       ${(j.display_modes || []).length ? `<div class="ctl"><label><span>Lyrics on screen</span></label>
-        <select id="dispsel" class="dispsel" title="Which lyrics players show for this song">${j.display_modes.map(m => `<option value="${esc(m)}"${m === j.lyrics_display ? " selected" : ""}>${esc(DISPLAY_NAMES[m] || m)}</option>`).join("")}</select>
+        <select id="dispsel" class="dispsel" aria-label="Lyrics shown" title="Which lyrics players show for this song">${j.display_modes.map(m => `<option value="${esc(m)}"${m === j.lyrics_display ? " selected" : ""}>${esc(DISPLAY_NAMES[m] || m)}</option>`).join("")}</select>
         <div class="hint">What players show first${j.published ? " (publish again after changing it)" : ""}. Every way is kept with the song, for players that let the singer pick.</div></div>` : ""}
       ${j.hanzi ? `<div class="ctl"><label><span>Chinese characters</span></label>
-        <select id="hanzisel" class="dispsel" title="Which Chinese characters players show for this song (the pinyin / jyutping and timing stay the same)"><option value=""${j.hanzi.song ? "" : " selected"}>Studio setting (${esc((j.hanzi.choices.find(c => c.value === j.hanzi.studio) || {}).label || j.hanzi.studio)})</option>${j.hanzi.choices.map(c => `<option value="${esc(c.value)}"${c.value === j.hanzi.song ? " selected" : ""}>${esc(c.label)}</option>`).join("")}</select>
+        <select id="hanzisel" class="dispsel" aria-label="Chinese characters" title="Which Chinese characters players show for this song (the pinyin / jyutping and timing stay the same)"><option value=""${j.hanzi.song ? "" : " selected"}>Studio setting (${esc((j.hanzi.choices.find(c => c.value === j.hanzi.studio) || {}).label || j.hanzi.studio)})</option>${j.hanzi.choices.map(c => `<option value="${esc(c.value)}"${c.value === j.hanzi.song ? " selected" : ""}>${esc(c.label)}</option>`).join("")}</select>
         <div class="hint">${j.hanzi.available ? "Only what's shown changes; the lyrics as written stay in the editor" : "The conversion package isn't installed: shown as in the lyrics"}${j.hanzi.title_orig ? ` · title shown as ${esc(j.hanzi.title_orig)}` : ""}${j.published ? " (publish again after changing it)" : ""}.</div></div>` : ""}
       <div class="ctl"><div class="hint">${r.romaji === "automatic" && r.lang && r.lang !== "ja" ? `<span class="tag warn">automatic ${r.lang === "ko" ? "romanization" : "pinyin"}</span> check it against the singing<br>` : r.romaji === "automatic" ? '<span class="tag warn">automatic romaji</span> check readings in the editor below<br>' : r.romaji === "kara.moe" ? '<span class="tag good">hand-timed romaji (kara.moe)</span><br>' : ""}${r.lines ?? "?"} lines · video ${esc(r.video || "")} · made in ${r.seconds ?? "?"} s${r.gpu ? " on " + esc(r.gpu) : ""}${r.skipped && r.skipped.length ? `<br>Not sung in this video: ${r.skipped.map(s => "“" + esc(s) + "”").join(", ")}` : ""}</div></div>
     </div>
@@ -1944,8 +1944,8 @@ function renderEditor() {
       <span class="row"><span class="legend">${ed.cast.length ? ed.cast.map((n, k) => `<span><i style="background:${MEMBER_RGB[k]}"></i>${esc(n)}</span>`).join("") + '<span><i style="background:var(--gold)"></i>Together</span>' : '<span><i style="background:var(--gold)"></i>Singer 1</span><span><i style="background:#3cb4ff"></i>Singer 2</span><span><i style="background:#78e678"></i>Both</span>'}</span>
       <button class="ghost" id="castbtn" style="padding:5px 10px;font-size:13px" title="Name the singers (up to 8) to color lines by member">${ed.cast.length ? "Edit singers" : "Name singers"}</button>
       <span class="swapbox row" title="Every line of one singer becomes the other's, and the other way round">
-        <select id="swapa">${singerChoices().map(([v, t], k) => `<option value="${v}" ${k === 0 ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
-        ⇄ <select id="swapb">${singerChoices().map(([v, t], k) => `<option value="${v}" ${k === 1 ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+        <select id="swapa" aria-label="Swap this singer">${singerChoices().map(([v, t], k) => `<option value="${v}" ${k === 0 ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+        ⇄ <select id="swapb" aria-label="with this singer">${singerChoices().map(([v, t], k) => `<option value="${v}" ${k === 1 ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
         <button class="ghost" id="swap" style="padding:5px 10px;font-size:13px">Swap</button></span>
       ${ed.cast.length ? "" : '<button class="ghost" id="detect" style="padding:5px 10px;font-size:12px;opacity:.75" title="Experimental: guesses two voices from the vocals; often needs fixing">Detect 2 singers (experimental)</button>'}
       <button class="ghost ${ed.spec ? "on" : ""}" id="specbtn" style="padding:5px 10px;font-size:13px" title="Show the vocals as a spectrogram: voices are bright stripes, so syllable starts and held notes are easy to see">Spectrogram</button>
@@ -1975,6 +1975,9 @@ function renderEditor() {
         <td class="nowrap"><button class="ib ${ed.cutFor === l ? "on" : ""}" data-act="cut" title="Split this line in two (click the word that starts the new line)">✂</button><button class="ib" data-act="join" title="Join with the next line">⇣</button><button class="ib ${l.wwho ? "on" : ""}" data-act="split" title="Shared line: give part of it to another singer">◐</button>${!l.backing && /\(.*\)/.test(lineText(l)) && l.words.some(w => !/^\(/.test(w[2])) ? '<button class="ib" data-act="splitbr" title="Backing vocals sung over the lead: put the bracketed words on their own line, so the two can overlap">⤓</button>' : ""}</td>
         <td><button class="ib danger" data-act="del" title="Delete this line">✕</button></td>
       </tr>`).join("")}</tbody></table></div>`;
+  // the keys are signs only: a screen reader hears what each does, and to which line
+  document.querySelectorAll(".edtab tr[data-i]").forEach(r => r.querySelectorAll("button.ib, select, input").forEach(x => x.setAttribute("aria-label", `Line ${+r.dataset.i + 1}: ${x.title.split(" (")[0]}`)));
+  document.querySelectorAll(".ib[title]:not([aria-label])").forEach(x => x.setAttribute("aria-label", x.title));
   if (keepTop != null) $(".edwrap").scrollTop = keepTop;
   if (keepNew) $("#newline").value = keepNew;
   if (window.scrollY !== keepPage) window.scrollTo(0, keepPage);

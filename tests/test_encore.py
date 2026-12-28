@@ -762,6 +762,9 @@ class PublishAndRename(Base):
 
 # ---------------- the contract's fixtures are the studio's own output ----------------
 class Fixtures(Base):
+    # the lyrics are measured with the player's own two fonts, which git doesn't carry (without them every letter size differs)
+    @unittest.skipUnless(all(os.path.isfile(os.path.join(_env.REPO, "static", "octopus", f)) for f in ("Arial.ttf", "DroidSansFallback.ttf")),
+                         "needs Arial.ttf and DroidSansFallback.ttf in static/octopus")
     def test_regenerated_fixtures_match_the_committed_ones(self):
         here = os.path.join(_env.REPO, "contract", "fixtures")
         out = tempfile.mkdtemp(dir=_env.ROOT)

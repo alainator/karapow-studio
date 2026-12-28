@@ -7,7 +7,8 @@ python -I -W ignore::ResourceWarning -m unittest discover -s tests -t .     # th
 ```
 
 They need no GPU and no network: the pipeline is replaced by `tests/fake_pipeline.py`, and every setting that could
-reach real things is pointed at throwaway folders (`tests/_env.py`).
+reach real things is pointed at throwaway folders (`tests/_env.py`). One test, which compares the contract's
+example files, is skipped in a fresh clone: it needs the lyric player's two fonts in `static/octopus`.
 
 - An endpoint that changes anything needs a scope in `agents.ROUTES` (agents are checked against it; a test walks
   every route).

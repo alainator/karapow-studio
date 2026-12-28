@@ -229,7 +229,8 @@ class Make(unittest.TestCase):
         self.assertRegex(r["hue"], r"^#[0-9a-f]{6}$")
         self.assertTrue(0.1 <= r["big"]["at"][0] <= 0.9 and room[1] <= r["big"]["s"] <= 0.75)
         self.assertEqual(r["seen"], 0.0)
-        self.assertEqual(r["letters"], ["sign"])      # (the tests have no Noto; Dela Gothic One comes with the code)
+        self.assertIn("sign", r["letters"])           # Dela Gothic One comes with the code ("words" too where a Noto font is installed)
+        self.assertLessEqual(set(r["letters"]), {"sign", "words"})
         json.dumps(rec)
 
     def test_another_frame_is_another_file_another_run_is_not(self):
